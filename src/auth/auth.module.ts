@@ -8,9 +8,10 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { RefreshJwtStrategy } from './strategies/refreshJwt.strategy';
 import { APP_GUARD } from '@nestjs/core';
-import { AuthGuard } from '@nestjs/passport';
 import { RoleGuard } from './guards/roles/role.guard';
 import { JwtAuthGuard } from './guards/jwt-auth/jwt-auth.guard';
+import googleConfig from 'src/config/google.config';
+import { GoogleStrategy } from './strategies/google.strategy';
 
 @Module({
   // import configService to get jwt secret and expiresIn
@@ -25,6 +26,7 @@ import { JwtAuthGuard } from './guards/jwt-auth/jwt-auth.guard';
         signOptions: { expiresIn: '60s' },
       }),
     }),
+    ConfigModule.forFeature(googleConfig)
   ],
   controllers: [AuthController],
   providers: [
@@ -32,6 +34,7 @@ import { JwtAuthGuard } from './guards/jwt-auth/jwt-auth.guard';
     LocalStrategy, 
     JwtStrategy, 
     RefreshJwtStrategy,
+    GoogleStrategy,
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,

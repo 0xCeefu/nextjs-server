@@ -5,6 +5,8 @@ import { compare } from 'bcrypt';
 import { UserService } from 'src/user/user.service';
 import * as argon2 from 'argon2';
 import { th } from '@faker-js/faker';
+import { CreateUserDto } from 'src/user/dto/create-user.dto';
+import { retry } from 'rxjs';
 
 @Injectable()
 export class AuthService {
@@ -70,5 +72,11 @@ export class AuthService {
         }
         const userObject = { id: user.id, role: user.role };
         return userObject;
+    }
+
+    async validateGoogleUser(googleUser: CreateUserDto) {
+        let user = await this.userService.findUserByEmail(googleUser.email);
+        if (user) return user;
+        return await this.userService.create(googleUser);
     }
 }
